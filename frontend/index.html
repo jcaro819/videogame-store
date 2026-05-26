@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameVault — Tienda de Videojuegos</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Space+Mono:wght@400;700&family=Exo+2:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080b14;--bg2:#0d1220;--bg3:#111826;--accent:#00e5ff;--accent2:#ff3d6b;
+    --accent3:#b06cff;--gold:#ffd84d;--text:#e2e8f0;--muted:#64748b;
+    --card:#131b2e;--border:#1e2d4a;--success:#00e676;--warning:#ffab40;--radius:8px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.07) 2px,rgba(0,0,0,.07) 4px)}
+  body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);background-size:40px 40px}
+  header{position:sticky;top:0;z-index:100;background:rgba(8,11,20,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-family:'Rajdhani',sans-serif;font-size:1.7rem;font-weight:700;color:var(--accent);letter-spacing:3px;text-shadow:0 0 20px rgba(0,229,255,.5)}
+  .logo span{color:var(--accent2)}
+  nav{display:flex;gap:.5rem;align-items:center}
+  nav button{background:none;border:none;cursor:pointer;font-family:'Exo 2',sans-serif;font-size:.85rem;color:var(--muted);padding:.4rem .9rem;border-radius:4px;transition:all .2s;letter-spacing:1px}
+  nav button:hover,nav button.active{color:var(--accent);background:rgba(0,229,255,.08)}
+  .status-bar{display:flex;gap:.8rem;align-items:center}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 8px var(--success);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .status-text{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--muted)}
+  main{position:relative;z-index:1;padding:2rem;max-width:1400px;margin:0 auto}
+  .hero{text-align:center;padding:2.5rem 0 2rem;animation:fadeUp .6s ease both}
+  .hero-tag{display:inline-block;font-family:'Space Mono',monospace;font-size:.65rem;color:var(--accent);border:1px solid var(--accent);padding:.25rem .8rem;border-radius:2px;letter-spacing:3px;margin-bottom:1rem;opacity:.8}
+  .hero h1{font-family:'Rajdhani',sans-serif;font-size:3rem;font-weight:700;letter-spacing:2px;background:linear-gradient(135deg,var(--accent) 0%,var(--accent3) 50%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.6rem}
+  .hero p{color:var(--muted);font-size:.95rem;max-width:480px;margin:0 auto 1.5rem;font-weight:300}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;animation:fadeUp .6s .1s ease both}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.2rem;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent)}
+  .stat-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+  .stat-label{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--muted);letter-spacing:2px;margin-bottom:.4rem}
+  .stat-value{font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700;color:var(--accent)}
+  .stat-sub{font-size:.7rem;color:var(--muted);margin-top:.1rem}
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+  .section-title{font-family:'Rajdhani',sans-serif;font-size:1.3rem;font-weight:600;letter-spacing:2px;display:flex;align-items:center;gap:.6rem}
+  .section-title::before{content:'';display:block;width:3px;height:18px;background:var(--accent);border-radius:2px}
+  .filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem;animation:fadeUp .6s .2s ease both}
+  .filter-btn{background:var(--bg3);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-family:'Exo 2',sans-serif;font-size:.78rem;letter-spacing:1px;padding:.35rem .9rem;border-radius:20px;transition:all .2s}
+  .filter-btn:hover{color:var(--accent);border-color:var(--accent)}
+  .filter-btn.active{background:rgba(0,229,255,.1);color:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(0,229,255,.15)}
+  .games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;animation:fadeUp .6s .3s ease both}
+  .game-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all .25s;cursor:pointer}
+  .game-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 8px 25px rgba(0,229,255,.12)}
+  .game-cover{height:120px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .cover-bg{position:absolute;inset:0}
+  .cover-icon{font-size:2.8rem;position:relative;z-index:1;filter:drop-shadow(0 0 10px rgba(255,255,255,.25))}
+  .cover-badge{position:absolute;top:.4rem;right:.4rem;z-index:2;font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:1px;padding:.15rem .45rem;border-radius:2px}
+  .badge-physical{background:rgba(255,61,107,.2);color:var(--accent2);border:1px solid var(--accent2)}
+  .badge-digital{background:rgba(0,229,255,.15);color:var(--accent);border:1px solid var(--accent)}
+  .game-info{padding:.8rem}
+  .game-title{font-family:'Rajdhani',sans-serif;font-size:.95rem;font-weight:600;margin-bottom:.25rem;line-height:1.2}
+  .game-meta{font-size:.7rem;color:var(--muted);margin-bottom:.5rem;display:flex;gap:.5rem}
+  .game-price{font-family:'Space Mono',monospace;font-size:.9rem;color:var(--gold);font-weight:700}
+  .game-stock{font-size:.65rem;margin-top:.15rem}
+  .stock-ok{color:var(--success)}.stock-low{color:var(--warning)}.stock-out{color:var(--accent2)}
+  .btn-add{width:100%;margin-top:.6rem;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.25);color:var(--accent);cursor:pointer;border-radius:4px;font-family:'Exo 2',sans-serif;font-size:.75rem;letter-spacing:1px;padding:.45rem;transition:all .2s}
+  .btn-add:hover{background:var(--accent);color:var(--bg)}
+  .panel{display:none;animation:fadeUp .3s ease both}
+  .panel.active{display:block}
+  .order-panel{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+  .form-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem}
+  .form-card h3{font-family:'Rajdhani',sans-serif;font-size:1.1rem;letter-spacing:2px;margin-bottom:1rem;color:var(--accent)}
+  .form-group{margin-bottom:.9rem}
+  .form-group label{display:block;font-size:.68rem;color:var(--muted);margin-bottom:.3rem;letter-spacing:1px;font-family:'Space Mono',monospace}
+  .form-group input,.form-group select{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:4px;font-family:'Exo 2',sans-serif;font-size:.88rem;padding:.55rem .75rem;outline:none;transition:border-color .2s}
+  .form-group input:focus,.form-group select:focus{border-color:var(--accent)}
+  .form-group select option{background:var(--bg2)}
+  .btn-primary{width:100%;padding:.75rem;margin-top:.3rem;background:linear-gradient(135deg,var(--accent),var(--accent3));border:none;border-radius:4px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:2px;color:var(--bg);transition:all .2s}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 18px rgba(0,229,255,.35)}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .order-list{display:flex;flex-direction:column;gap:.7rem;max-height:500px;overflow-y:auto}
+  .order-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1.1rem;display:flex;justify-content:space-between;align-items:center;transition:border-color .2s}
+  .order-item:hover{border-color:var(--accent)}
+  .order-id{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--muted)}
+  .order-info{font-size:.85rem;margin:.15rem 0}
+  .order-total{font-family:'Space Mono',monospace;color:var(--gold);font-size:.9rem}
+  .badge-status{font-family:'Space Mono',monospace;font-size:.6rem;padding:.2rem .55rem;border-radius:2px;letter-spacing:1px}
+  .status-confirmed{background:rgba(0,230,118,.15);color:var(--success);border:1px solid var(--success)}
+  .status-pending{background:rgba(255,171,64,.15);color:var(--warning);border:1px solid var(--warning)}
+  .status-cancelled{background:rgba(255,61,107,.15);color:var(--accent2);border:1px solid var(--accent2)}
+  .btn-cancel{background:none;border:1px solid rgba(255,61,107,.4);color:var(--accent2);cursor:pointer;border-radius:4px;font-family:'Exo 2',sans-serif;font-size:.72rem;padding:.28rem .7rem;transition:all .2s;margin-top:.3rem}
+  .btn-cancel:hover{background:rgba(255,61,107,.1)}
+  #toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9000;display:flex;flex-direction:column;gap:.5rem}
+  .toast{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:.7rem 1.1rem;display:flex;gap:.7rem;align-items:center;min-width:260px;animation:slideIn .3s ease both;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+  .toast.success{border-left:3px solid var(--success)}.toast.error{border-left:3px solid var(--accent2)}.toast.info{border-left:3px solid var(--accent)}
+  .toast-msg{font-size:.82rem}
+  @keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+  .health-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem}
+  .health-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;display:flex;align-items:center;gap:.9rem;transition:all .2s}
+  .health-card:hover{border-color:var(--accent)}
+  .health-icon{font-size:1.8rem}
+  .health-name{font-family:'Rajdhani',sans-serif;font-size:1rem;letter-spacing:1px}
+  .health-url{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--muted)}
+  .health-badge{margin-left:auto;font-family:'Space Mono',monospace;font-size:.6rem;padding:.2rem .55rem;border-radius:2px;letter-spacing:1px}
+  .health-ok{background:rgba(0,230,118,.15);color:var(--success);border:1px solid var(--success)}
+  .health-err{background:rgba(255,61,107,.15);color:var(--accent2);border:1px solid var(--accent2)}
+  .health-chk{background:rgba(100,116,139,.15);color:var(--muted);border:1px solid var(--muted)}
+  .swagger-links{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.2rem}
+  .swagger-link{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1.3rem;display:flex;align-items:center;gap:.8rem;text-decoration:none;color:var(--text);transition:all .2s;flex:1;min-width:180px}
+  .swagger-link:hover{border-color:var(--accent3);transform:translateY(-2px)}
+  .swagger-link-name{font-family:'Rajdhani',sans-serif;font-size:.95rem;letter-spacing:1px}
+  .swagger-link-url{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--muted)}
+  .empty{text-align:center;padding:2.5rem 1rem;color:var(--muted)}
+  .empty-icon{font-size:2.5rem;margin-bottom:.8rem;opacity:.5}
+  .empty p{font-size:.85rem}
+  .skel-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .skel-cover{height:120px;background:linear-gradient(90deg,var(--bg3) 25%,var(--bg2) 50%,var(--bg3) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+  .skel-line{height:11px;border-radius:4px;margin:.45rem .8rem;background:linear-gradient(90deg,var(--bg3) 25%,var(--bg2) 50%,var(--bg3) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+  @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  @media(max-width:768px){.stats-row{grid-template-columns:repeat(2,1fr)}.order-panel{grid-template-columns:1fr}.hero h1{font-size:2rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">GAME<span>VAULT</span></div>
+  <nav>
+    <button class="active" onclick="showTab('catalog',this)">🎮 Catálogo</button>
+    <button onclick="showTab('inventory',this)">📦 Inventario</button>
+    <button onclick="showTab('orders',this)">🛒 Órdenes</button>
+    <button onclick="showTab('health',this)">⚡ Sistema</button>
+  </nav>
+  <div class="status-bar">
+    <div class="status-dot" id="main-dot"></div>
+    <span class="status-text" id="main-status">CONECTANDO...</span>
+  </div>
+</header>
+<main>
+  <div class="hero">
+    <div class="hero-tag">MICROSERVICES ARCHITECTURE — FASE 2</div>
+    <h1>Almacén de Videojuegos<br>Físico &amp; Virtual</h1>
+    <p>Sistema distribuido con API Gateway, 3 microservicios independientes y base de datos por servicio.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">TOTAL JUEGOS</div><div class="stat-value" id="stat-games">—</div><div class="stat-sub">en catálogo</div></div>
+    <div class="stat-card"><div class="stat-label">SERVICIOS</div><div class="stat-value">4</div><div class="stat-sub">contenedores Docker</div></div>
+    <div class="stat-card"><div class="stat-label">ÓRDENES</div><div class="stat-value" id="stat-orders">—</div><div class="stat-sub">registradas</div></div>
+    <div class="stat-card"><div class="stat-label">GATEWAY</div><div class="stat-value" style="color:var(--success)" id="stat-gw">●</div><div class="stat-sub">puerto 8000</div></div>
+  </div>
+
+  <!-- CATALOG -->
+  <div class="panel active" id="panel-catalog">
+    <div class="section-header">
+      <div class="section-title">Catálogo de Videojuegos</div>
+      <span style="font-family:'Space Mono',monospace;font-size:.68rem;color:var(--muted)" id="catalog-count"></span>
+    </div>
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterGames(null,this)">TODOS</button>
+      <button class="filter-btn" onclick="filterGames('Action',this)">ACTION</button>
+      <button class="filter-btn" onclick="filterGames('Sports',this)">SPORTS</button>
+      <button class="filter-btn" onclick="filterGames('RPG',this)">RPG</button>
+      <button class="filter-btn" onclick="filterGames('Sandbox',this)">SANDBOX</button>
+      <button class="filter-btn" onclick="filterByType('digital',this)">🌐 DIGITAL</button>
+      <button class="filter-btn" onclick="filterByType('physical',this)">📀 FÍSICO</button>
+    </div>
+    <div class="games-grid" id="games-grid"></div>
+  </div>
+
+  <!-- INVENTORY -->
+  <div class="panel" id="panel-inventory">
+    <div class="section-header"><div class="section-title">Inventario por Sede</div></div>
+    <div class="filters">
+      <button class="filter-btn active" onclick="loadInventory(null,this)">TODAS</button>
+      <button class="filter-btn" onclick="loadInventory('principal',this)">SEDE PRINCIPAL</button>
+      <button class="filter-btn" onclick="loadInventory('norte',this)">SEDE NORTE</button>
+      <button class="filter-btn" onclick="loadInventory('digital',this)">DIGITAL</button>
+    </div>
+    <div id="inventory-table"></div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="panel" id="panel-orders">
+    <div class="order-panel">
+      <div>
+        <div class="section-header"><div class="section-title">Nueva Orden</div></div>
+        <div class="form-card">
+          <h3>// CREAR ORDEN</h3>
+          <div class="form-group"><label>USER ID</label><input type="number" id="o-user" value="1" min="1"></div>
+          <div class="form-group"><label>VIDEOJUEGO</label><select id="o-game"><option value="">— seleccionar —</option></select></div>
+          <div class="form-group"><label>CANTIDAD</label><input type="number" id="o-qty" value="1" min="1" max="10"></div>
+          <div class="form-group"><label>TIPO</label><select id="o-type"><option value="physical">📀 Físico</option><option value="digital">🌐 Digital</option></select></div>
+          <div class="form-group"><label>ENTREGA</label><select id="o-delivery"><option value="home">🏠 A domicilio</option><option value="store">🏪 Recoger en tienda</option></select></div>
+          <button class="btn-primary" onclick="createOrder()" id="btn-order">⚡ CONFIRMAR ORDEN</button>
+        </div>
+        <div class="form-card" style="margin-top:1rem;border-color:rgba(255,61,107,.3)">
+          <h3 style="color:var(--accent2)">// 🐒 TEST DEL MONO</h3>
+          <p style="font-size:.8rem;color:var(--muted);margin-bottom:1rem">Simula un error controlado consultando un juego inexistente en inventario.</p>
+          <button class="btn-primary" style="background:linear-gradient(135deg,var(--accent2),#ff6b35)" onclick="chaosTest()">💥 EJECUTAR CHAOS TEST</button>
+        </div>
+      </div>
+      <div>
+        <div class="section-header">
+          <div class="section-title">Mis Órdenes</div>
+          <button class="filter-btn" onclick="loadOrders()">↻ Actualizar</button>
+        </div>
+        <div class="order-list" id="order-list"><div class="empty"><div class="empty-icon">📋</div><p>Cargando...</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEALTH -->
+  <div class="panel" id="panel-health">
+    <div class="section-header"><div class="section-title">Estado del Sistema</div></div>
+    <div class="health-grid" id="health-grid"></div>
+    <div style="margin-top:2rem">
+      <div class="section-header"><div class="section-title">Documentación Swagger UI</div></div>
+      <div class="swagger-links">
+        <a class="swagger-link" href="/api/catalog/docs" target="_blank"><span style="font-size:1.5rem">📚</span><div><div class="swagger-link-name">CATALOG SERVICE</div><div class="swagger-link-url">/api/catalog/docs</div></div></a>
+        <a class="swagger-link" href="/api/inventory/docs" target="_blank"><span style="font-size:1.5rem">📦</span><div><div class="swagger-link-name">INVENTORY SERVICE</div><div class="swagger-link-url">/api/inventory/docs</div></div></a>
+        <a class="swagger-link" href="/api/orders/docs" target="_blank"><span style="font-size:1.5rem">🛒</span><div><div class="swagger-link-name">ORDERS SERVICE</div><div class="swagger-link-url">/api/orders/docs</div></div></a>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="toast-container"></div>
+<script>
+const TOKEN='Bearer demo-token-123';
+const H={'Content-Type':'application/json','Authorization':TOKEN};
+const GENRE_ICON={Action:'⚔️',Sports:'⚽',RPG:'🧙',Sandbox:'🏗️',default:'🎮'};
+const COVER_GRAD={Action:'linear-gradient(135deg,#1a0a2e,#2d1b4e)',Sports:'linear-gradient(135deg,#0a2e1a,#1a4a2e)',RPG:'linear-gradient(135deg,#2e1a0a,#4a2e0a)',Sandbox:'linear-gradient(135deg,#0a1a2e,#1a2e4a)',default:'linear-gradient(135deg,#0d1220,#131b2e)'};
+let allGames=[],allInventory={};
+
+function toast(msg,type='info'){
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<span>${icons[type]}</span><span class="toast-msg">${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(),4000);
+}
+async function api(path,opts={}){
+  const r=await fetch(path,{headers:H,...opts});
+  if(!r.ok){const e=await r.json().catch(()=>({detail:r.statusText}));throw{status:r.status,message:e.detail||JSON.stringify(e)};}
+  return r.json();
+}
+function showTab(tab,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(tab==='inventory')loadInventory();
+  if(tab==='orders'){loadOrders();populateGameSelect();}
+  if(tab==='health')checkHealth();
+}
+function skeletons(){return Array(6).fill('<div class="skel-card"><div class="skel-cover"></div><div class="skel-line" style="width:65%"></div><div class="skel-line" style="width:40%"></div></div>').join('')}
+
+async function loadCatalog(filter={}){
+  document.getElementById('games-grid').innerHTML=skeletons();
+  try{
+    let url='/api/catalog/games';
+    const p=new URLSearchParams(filter);
+    if([...p].length)url+='?'+p;
+    allGames=await api(url);
+    renderGames(allGames);
+    document.getElementById('stat-games').textContent=allGames.length;
+    document.getElementById('catalog-count').textContent=allGames.length+' juegos';
+  }catch(e){
+    document.getElementById('games-grid').innerHTML=`<div class="empty"><div class="empty-icon">⚠️</div><p>Error: ${e.message}</p></div>`;
+    toast('No se pudo cargar el catálogo','error');
+  }
+}
+function renderGames(games){
+  const g=document.getElementById('games-grid');
+  if(!games.length){g.innerHTML='<div class="empty"><div class="empty-icon">🎮</div><p>Sin resultados</p></div>';return;}
+  g.innerHTML=games.map(gm=>{
+    const icon=GENRE_ICON[gm.genre]||GENRE_ICON.default;
+    const grad=COVER_GRAD[gm.genre]||COVER_GRAD.default;
+    const inv=allInventory[gm.id];
+    const stock=inv?(gm.type==='digital'?inv.stock_digital:inv.stock_physical):null;
+    const sHtml=stock===null?'':stock===0?'<div class="game-stock stock-out">Sin stock</div>':stock<3?`<div class="game-stock stock-low">⚠️ Últimas ${stock}</div>`:`<div class="game-stock stock-ok">✓ ${stock} en stock</div>`;
+    return`<div class="game-card" onclick="goOrder(${gm.id})">
+      <div class="game-cover"><div class="cover-bg" style="background:${grad}"></div><div class="cover-icon">${icon}</div><div class="cover-badge badge-${gm.type}">${gm.type.toUpperCase()}</div></div>
+      <div class="game-info">
+        <div class="game-title">${gm.title}</div>
+        <div class="game-meta"><span>🎯${gm.genre||'—'}</span><span>🕹️${gm.platform||'—'}</span></div>
+        <div class="game-price">$${gm.price.toFixed(2)}</div>${sHtml}
+        <button class="btn-add" onclick="event.stopPropagation();goOrder(${gm.id})">+ ORDENAR</button>
+      </div></div>`;
+  }).join('');
+}
+function filterGames(genre,btn){document.querySelectorAll('.filters .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');loadCatalog(genre?{genre}:{});}
+function filterByType(type,btn){document.querySelectorAll('.filters .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');loadCatalog({type});}
+function goOrder(id){
+  showTab('orders',document.querySelectorAll('nav button')[2]);
+  setTimeout(()=>{document.getElementById('o-game').value=id;},120);
+}
+
+async function loadInventory(sede,btn){
+  if(btn){document.querySelectorAll('#panel-inventory .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+  const t=document.getElementById('inventory-table');
+  t.innerHTML='<div style="text-align:center;padding:2rem;color:var(--muted)">Cargando...</div>';
+  try{
+    let url='/api/inventory/inventory';
+    if(sede)url+='?sede='+sede;
+    const rows=await api(url);
+    rows.forEach(r=>allInventory[r.game_id]=r);
+    if(!rows.length){t.innerHTML='<div class="empty"><div class="empty-icon">📦</div><p>Sin registros</p></div>';return;}
+    t.innerHTML=`<table style="width:100%;border-collapse:collapse">
+      <thead><tr style="border-bottom:1px solid var(--border)">${['ID','SEDE','STOCK FÍSICO','STOCK DIGITAL'].map(h=>`<th style="text-align:left;padding:.55rem 1rem;font-family:Space Mono,monospace;font-size:.6rem;color:var(--muted);letter-spacing:2px">${h}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r=>`<tr style="border-bottom:1px solid var(--border)" onmouseover="this.style.background='rgba(0,229,255,.04)'" onmouseout="this.style.background=''">
+        <td style="padding:.65rem 1rem;font-family:Space Mono,monospace;font-size:.75rem;color:var(--accent)">#${r.game_id}</td>
+        <td style="padding:.65rem 1rem;font-size:.82rem">${r.sede}</td>
+        <td style="padding:.65rem 1rem;font-family:Space Mono,monospace;font-size:.82rem;color:${r.stock_physical>3?'var(--success)':r.stock_physical>0?'var(--warning)':'var(--accent2)'}">${r.stock_physical} uds</td>
+        <td style="padding:.65rem 1rem;font-family:Space Mono,monospace;font-size:.82rem;color:${r.stock_digital>0?'var(--success)':'var(--muted)'}">${r.stock_digital>0?'∞ '+r.stock_digital:'—'}</td>
+      </tr>`).join('')}</tbody></table>`;
+  }catch(e){t.innerHTML=`<div class="empty"><div class="empty-icon">⚠️</div><p>${e.message}</p></div>`;toast('Error inventario: '+e.message,'error');}
+}
+
+async function populateGameSelect(){
+  if(!allGames.length)allGames=await api('/api/catalog/games').catch(()=>[]);
+  const s=document.getElementById('o-game');
+  s.innerHTML='<option value="">— seleccionar —</option>'+allGames.map(g=>`<option value="${g.id}" data-price="${g.price}">${g.title} — $${g.price}</option>`).join('');
+}
+async function createOrder(){
+  const gameId=+document.getElementById('o-game').value;
+  const userId=+document.getElementById('o-user').value;
+  const qty=+document.getElementById('o-qty').value;
+  const type=document.getElementById('o-type').value;
+  const delivery=document.getElementById('o-delivery').value;
+  if(!gameId){toast('Selecciona un videojuego','error');return;}
+  const game=allGames.find(g=>g.id===gameId);
+  const price=game?game.price:0;
+  const btn=document.getElementById('btn-order');
+  btn.disabled=true;btn.textContent='⏳ PROCESANDO...';
+  try{
+    const res=await api('/api/orders/orders',{method:'POST',body:JSON.stringify({user_id:userId,game_id:gameId,quantity:qty,type,delivery,price_per_unit:price})});
+    toast(`✅ Orden #${res.id} confirmada — $${res.total?.toFixed(2)}`,'success');
+    loadOrders();
+  }catch(e){toast(`Error ${e.status}: ${e.message}`,'error');}
+  finally{btn.disabled=false;btn.textContent='⚡ CONFIRMAR ORDEN';}
+}
+async function loadOrders(){
+  const list=document.getElementById('order-list');
+  try{
+    const orders=await api('/api/orders/orders');
+    document.getElementById('stat-orders').textContent=orders.length;
+    if(!orders.length){list.innerHTML='<div class="empty"><div class="empty-icon">📋</div><p>No hay órdenes aún</p></div>';return;}
+    list.innerHTML=[...orders].reverse().map(o=>`
+    <div class="order-item">
+      <div>
+        <div class="order-id">#ORD-${String(o.id).padStart(4,'0')}</div>
+        <div class="order-info">Juego #${o.game_id} · ${o.quantity}x ${o.type} · ${o.delivery}</div>
+        <div class="order-total">$${o.total?.toFixed(2)}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.4rem">
+        <span class="badge-status status-${o.status}">${o.status.toUpperCase()}</span>
+        ${o.status!=='cancelled'?`<button class="btn-cancel" onclick="cancelOrder(${o.id})">✕ Cancelar</button>`:''}
+      </div>
+    </div>`).join('');
+  }catch(e){list.innerHTML=`<div class="empty"><div class="empty-icon">⚠️</div><p>${e.message}</p></div>`;}
+}
+async function cancelOrder(id){
+  try{await api(`/api/orders/orders/${id}/cancel`,{method:'DELETE'});toast(`Orden #${id} cancelada`,'info');loadOrders();}
+  catch(e){toast('Error: '+e.message,'error');}
+}
+async function chaosTest(){
+  toast('🐒 Ejecutando Chaos Monkey...','info');
+  try{
+    await api('/api/inventory/inventory/9999/available?quantity=1&type=physical');
+    toast('Respuesta inesperada del servicio','info');
+  }catch(e){
+    if(e.status===404)toast(`🐒 OK — Inventory respondió ${e.status}: error controlado correctamente`,'success');
+    else if(e.status>=500||!e.status)toast(`🐒 Servicio caído — sistema manejó el fallo (503)`,'error');
+    else toast(`🐒 Status ${e.status}: ${e.message}`,'error');
+  }
+}
+
+const SERVICES=[
+  {name:'API Gateway',url:'/health',icon:'🔀',port:8000},
+  {name:'Catalog Service',url:'/api/catalog/health',icon:'🎮',port:8001},
+  {name:'Inventory Service',url:'/api/inventory/health',icon:'📦',port:8002},
+  {name:'Orders Service',url:'/api/orders/health',icon:'🛒',port:8003},
+];
+async function checkHealth(){
+  const grid=document.getElementById('health-grid');
+  grid.innerHTML=SERVICES.map(s=>`<div class="health-card" id="hc-${s.port}"><span class="health-icon">${s.icon}</span><div><div class="health-name">${s.name}</div><div class="health-url">:${s.port}</div></div><span class="health-badge health-chk">CHECKING...</span></div>`).join('');
+  let ok=0;
+  for(const s of SERVICES){
+    try{await api(s.url);document.querySelector(`#hc-${s.port} .health-badge`).className='health-badge health-ok';document.querySelector(`#hc-${s.port} .health-badge`).textContent='ONLINE';ok++;}
+    catch{document.querySelector(`#hc-${s.port} .health-badge`).className='health-badge health-err';document.querySelector(`#hc-${s.port} .health-badge`).textContent='OFFLINE';}
+  }
+  const dot=document.getElementById('main-dot');
+  dot.style.background=ok===SERVICES.length?'var(--success)':'var(--warning)';
+  dot.style.boxShadow=ok===SERVICES.length?'0 0 8px var(--success)':'0 0 8px var(--warning)';
+  document.getElementById('main-status').textContent=ok===SERVICES.length?'TODOS LOS SERVICIOS ACTIVOS':`${ok}/${SERVICES.length} SERVICIOS ACTIVOS`;
+}
+(async()=>{
+  loadCatalog();
+  await loadInventory();
+  loadOrders();
+  checkHealth();
+  setInterval(checkHealth,30000);
+})();
+</script>
+</body>
+</html>

@@ -66,3 +66,17 @@ services:
     networks:
       - videogame-net
     restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "8088:80"
+    depends_on:
+      - api-gateway
+      - catalog-service
+      - inventory-service
+      - orders-service
+    networks:
+      - videogame-net
+    restart: unless-stopped
